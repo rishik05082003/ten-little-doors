@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ten little doors</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}
+/* Layout: a blush wall with soft polka dots. Countdown in a pill on top, ten arched doors below that get deeper pink toward the 11th. One look, light and sweet. */
+:root{
+  color-scheme:light;
+  --blush:#ffeef3;
+  --dot:#ffd6e3;
+  --pink-1:#ffc4d7;
+  --pink-9:#d63a76;
+  --berry:#b0225a;
+  --plum:#4b1d36;
+  --ink:#4b1d36;
+  --soft:#8a5470;
+  --white:#fffafc;
+  --butter:#ffe9a8;
+  --line:#f6bfd1;
+  --ok:#2f9a6b;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--blush);color:var(--plum);font-family:var(--body);font-size:1rem;margin:0;
+  padding-block:0 3rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-image:radial-gradient(var(--dot) 2.2px,transparent 2.7px);background-size:30px 30px;min-height:100vh}
+.wrap{max-width:60rem;margin:0 auto}
+button,input,textarea{font:inherit}
+.owner{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;background:var(--white);border:2px dashed var(--berry);border-radius:14px;padding:.6rem .9rem;margin-top:1rem;font-size:.92rem}
+.owner[hidden]{display:none}
+.owner b{font-family:var(--display);font-weight:500;color:var(--berry)}
+.owner .sp{flex:1}
+.btn{background:var(--white);color:var(--plum);border:2px solid var(--line);border-radius:999px;padding:.4rem 1rem;cursor:pointer;font-weight:700;display:inline-block}
+.btn:hover{border-color:var(--berry);color:var(--berry)}
+.btn.primary{background:var(--berry);color:#fff;border-color:var(--berry)}
+.btn.primary:hover{background:#98194d;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.door:focus-visible,input:focus-visible,textarea:focus-visible,.close:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+header{padding-block:2.6rem 1rem}
+.for{color:var(--berry);font-family:var(--display);font-size:1.15rem;min-height:1.4em}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(2.4rem,8vw,4.4rem);line-height:1.02;margin:.1rem 0 .8rem;color:var(--berry);text-wrap:balance}
+.intro{color:var(--soft);max-width:38rem;line-height:1.6;margin:0;white-space:pre-wrap;font-size:1.08rem}
+.clock{margin:1.6rem 0 2.2rem;padding:1.1rem 1.6rem;border:2px solid var(--line);border-radius:999px;background:var(--white);display:flex;flex-wrap:wrap;gap:.6rem 2rem;align-items:center;justify-content:space-between}
+@media(max-width:560px){.clock{border-radius:28px;justify-content:center;text-align:center}}
+.clock .lbl{color:var(--soft);font-size:.95rem}
+.clock .lbl b{display:block;color:var(--plum);font-family:var(--display);font-weight:500;font-size:1.15rem}
+.t{display:flex;gap:.55rem}
+.t div{text-align:center;min-width:3.7rem;background:var(--blush);border-radius:16px;padding:.45rem .3rem .35rem}
+.t span{display:block;font-family:var(--display);font-weight:600;font-size:clamp(1.6rem,6vw,2.2rem);color:var(--berry);font-variant-numeric:tabular-nums;line-height:1.1}
+.t small{color:var(--soft);font-size:.78rem}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem 1.1rem}
+@media(max-width:680px){.grid{grid-template-columns:repeat(2,1fr)}}
+.door{position:relative;aspect-ratio:3/4;border:0;padding:0;background:transparent;cursor:pointer;color:inherit;perspective:700px;min-width:0}
+.leaf,.inside{border-radius:999px 999px 12px 12px}
+.leaf{position:absolute;inset:0;background:var(--c,var(--pink-1));border:3px solid #fff;box-shadow:0 0 0 2px var(--c,var(--pink-1)),0 8px 0 -2px #00000012;display:grid;place-items:center;transform-origin:left center;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.leaf::after{content:"";position:absolute;inset:14% 16% 36%;border:2px solid #ffffff99;border-radius:999px 999px 8px 8px}
+.num{position:relative;z-index:1;width:3.1rem;height:3.1rem;border-radius:50%;background:#fff;color:var(--berry);font-family:var(--display);font-weight:600;font-size:1.55rem;display:grid;place-items:center;margin-top:1.3rem;box-shadow:0 2px 0 #00000014}
+.wd{position:absolute;left:0;right:0;bottom:10%;text-align:center;font-size:.85rem;font-weight:700;color:#fff;text-shadow:0 1px 0 #0003;z-index:1}
+.door.light .wd{color:var(--berry);text-shadow:none}
+.knob{position:absolute;right:13%;top:58%;width:.7rem;height:.7rem;border-radius:50%;background:#fff;box-shadow:0 1px 0 #0003;z-index:1}
+.inside{position:absolute;inset:0;background:radial-gradient(circle at 50% 65%,#fff6cf,var(--butter) 75%);display:grid;place-items:center;text-align:center;padding:1.2rem .7rem .6rem;color:var(--plum);font-family:var(--display);font-weight:500;font-size:.95rem;line-height:1.2;border:3px solid #fff;box-shadow:0 0 0 2px var(--butter)}
+.door.open .leaf{transform:rotateY(-105deg)}
+.door.locked .leaf{filter:saturate(.7)}
+.lock{position:absolute;left:50%;top:62%;width:1.15rem;height:.9rem;margin-left:-.57rem;background:#fff;border-radius:4px;z-index:1;opacity:.9}
+.lock::before{content:"";position:absolute;left:.18rem;top:-.55rem;width:.8rem;height:.65rem;border:3px solid #fff;border-bottom:0;border-radius:.5rem .5rem 0 0}
+.door.today .leaf{box-shadow:0 0 0 2px var(--c),0 0 0 7px #fff,0 0 0 9px var(--berry)}
+.door.shake .leaf{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pin{position:absolute;left:50%;bottom:-.75rem;transform:translateX(-50%);background:var(--berry);color:#fff;font-size:.78rem;font-weight:700;padding:.12rem .65rem;border-radius:999px;z-index:2;white-space:nowrap;border:2px solid #fff}
+.pin.empty{background:var(--soft)}
+.pin.full{background:var(--ok)}
+.toast{min-height:1.4rem;color:var(--soft);margin-top:1.8rem;font-size:.98rem;line-height:1.5}
+.note{color:var(--soft);margin-top:1rem;line-height:1.5}
+/* card */
+.scrim{position:fixed;inset:0;background:#4b1d36cc;display:grid;place-items:start center;padding:1rem;z-index:20;overflow:auto}
+.scrim[hidden]{display:none}
+.card{background:var(--white);color:var(--plum);width:min(34rem,100%);border-radius:28px 28px 20px 20px;padding:1.9rem 1.7rem 1.7rem;box-shadow:0 20px 60px #4b1d3680;position:relative;margin-block:auto;border:3px solid var(--line)}
+.kicker{font-size:.95rem;font-weight:700;color:var(--berry)}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.9rem;line-height:1.1;margin:.2rem 0 1rem;text-wrap:balance;padding-right:3.4rem;color:var(--plum)}
+.card .day{position:absolute;top:1rem;right:1.2rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--pink-1);color:var(--berry);font-family:var(--display);font-weight:600;font-size:1.4rem;display:grid;place-items:center}
+.blk{margin:0 0 1.1rem}
+.blk p{margin:0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.05rem}
+.blk img,.blk video{display:block;width:100%;border-radius:16px;background:#000;border:4px solid #fff;box-shadow:0 3px 0 var(--line),0 0 0 1px var(--line)}
+.blk audio{width:100%}
+.blk figcaption{margin-top:.55rem;font-size:.98rem;line-height:1.5;color:var(--soft);white-space:pre-wrap}
+.blk.voice{background:var(--blush);border-radius:18px;padding:.8rem .9rem}
+.blk.voice .vl{font-family:var(--display);font-weight:500;color:var(--berry);margin-bottom:.4rem}
+.empty-msg{color:var(--soft);line-height:1.5;margin:0 0 1rem}
+.close{background:var(--berry);color:#fff;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;font-weight:700}
+.close:hover{background:#98194d}
+/* editor */
+.ed label{display:block;font-size:.92rem;font-weight:700;color:var(--soft);margin-bottom:.3rem}
+.ed input[type=text],.ed textarea{width:100%;color:var(--plum);background:#fff;border:2px solid var(--line);border-radius:12px;padding:.55rem .7rem}
+.ed textarea{min-height:5rem;resize:vertical}
+.eb{border:2px solid var(--line);border-radius:16px;padding:.7rem;margin:0 0 .8rem;background:#fff}
+.eb .hd{display:flex;gap:.4rem;align-items:center;margin-bottom:.5rem;font-family:var(--display);font-weight:500;color:var(--berry)}
+.eb .hd span{flex:1}
+.eb .hd button{background:none;border:2px solid var(--line);border-radius:999px;padding:.05rem .65rem;cursor:pointer;color:var(--plum);font-size:.85rem;font-weight:700}
+.eb .hd button:hover:not(:disabled){border-color:var(--berry)}
+.eb .hd button:disabled{opacity:.4;cursor:default}
+.eb img{max-height:9rem;max-width:100%;border-radius:10px;display:block;margin-bottom:.5rem}
+.eb video,.eb audio{max-width:100%;display:block;margin-bottom:.5rem}
+.add{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 1.1rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.msg{font-size:.92rem;color:var(--soft);min-height:1.2em;margin-top:.6rem}
+.msg.err{color:#b3123f}
+@media (prefers-reduced-motion:reduce){.leaf{transition:none}.door.shake .leaf{animation:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="for" id="for"></div>
+    <h1 id="title">Ten little doors</h1>
+    <p class="intro" id="intro"></p>
+  </header>
+
+  <div class="clock" id="clock">
+    <div class="lbl" id="clockLbl"></div>
+    <div class="t" id="t" aria-live="off">
+      <div><span id="tD">0</span><small>days</small></div>
+      <div><span id="tH">00</span><small>hours</small></div>
+      <div><span id="tM">00</span><small>mins</small></div>
+      <div><span id="tS">00</span><small>secs</small></div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="ct" id="card"></div>
+</div>
+
+<script>
+const YEAR=2026, FIRST=2, LAST=11;
+const DAYS=[]; for(let d=FIRST;d<=LAST;d++)DAYS.push(d);
+const doorTime=d=>new Date(YEAR,11,d,0,0,0,0);
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const url=p=>p.split("/").map(encodeURIComponent).join("/");
+
+let doors={}, cfg={};
+let opened=new Set();
+const KEY="tendoors-open-v1";
+try{opened=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const saveOpened=()=>{try{localStorage.setItem(KEY,JSON.stringify([...opened]))}catch(e){}};
+
+const unlocked=d=>Date.now()>=doorTime(d).getTime();
+const todayDoor=()=>{let t=null;for(const d of DAYS)if(unlocked(d))t=d;return t};
+
+function renderHeader(){
+  $("for").textContent=cfg.to?"For "+cfg.to:"";
+  const title=cfg.title||"Ten little doors";
+  $("title").textContent=title;
+  document.title=title;
+  $("intro").textContent=cfg.intro||"";
+  $("intro").hidden=!cfg.intro;
+}
+
+function renderGrid(){
+  const g=$("grid");g.textContent="";
+  const td=todayDoor();
+  DAYS.forEach(d=>{
+    const b=el("button","door");b.type="button";b.dataset.d=d;
+    const lk=!unlocked(d);
+    if(opened.has(d)&&!lk)b.classList.add("open");
+    if(lk)b.classList.add("locked");
+    if(d===td)b.classList.add("today");
+    const dt=doorTime(d);
+    b.setAttribute("aria-label","Door "+d+" December"+(lk?", locked":""));
+    const ins=el("div","inside",doors[d]&&doors[d].title?doors[d].title:"Opened");
+    const leaf=el("div","leaf");
+    const k=(d-FIRST)/(LAST-FIRST);
+    const mix=(a,c)=>Math.round(a+(c-a)*k);
+    b.style.setProperty("--c","rgb("+mix(255,214)+","+mix(176,58)+","+mix(205,118)+")");
+    if(k<0.35)b.classList.add("light");
+    leaf.append(el("span","num",String(d)),el("span","wd",WD[dt.getDay()]+" "+d+" Dec"),el("span","knob"));
+    if(lk)leaf.append(el("span","lock"));
+    b.append(ins,leaf);
+    if(d===td&&!opened.has(d))b.append(el("span","pin","Today"));
+    g.append(b);
+  });
+}
+
+let lastTd="x";
+function tick(){
+  const now=Date.now();
+  const next=DAYS.find(d=>doorTime(d).getTime()>now);
+  const td=todayDoor();
+  if(String(td)!==lastTd){lastTd=String(td);renderGrid()}
+  const L=$("clockLbl");L.textContent="";
+  if(!next){L.append("The countdown is over",el("b",null,"All ten doors are open."));$("t").hidden=true;return}
+  $("t").hidden=false;
+  const dt=doorTime(next);
+  const s=Math.floor(Math.max(0,dt.getTime()-now)/1000);
+  L.append(td?"Next door opens":"The first door opens",el("b",null,WD[dt.getDay()]+" "+next+" Dec at midnight"));
+  $("tD").textContent=Math.floor(s/86400);
+  $("tH").textContent=pad(Math.floor(s%86400/3600));
+  $("tM").textContent=pad(Math.floor(s%3600/60));
+  $("tS").textContent=pad(s%60);
+}
+
+let lastFocus=null;
+function openCard(){lastFocus=document.activeElement;$("scrim").hidden=false;$("card").scrollTop=0}
+function closeCard(){$("scrim").hidden=true;$("card").textContent="";if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeCard()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)closeCard()});
+
+function blockView(b){
+  if(b.type==="text"){const w=el("div","blk");w.append(el("p",null,b.text||""));return w}
+  if(!b.src)return null;
+  if(b.type==="photo"){
+    const f=el("figure","blk");f.style.margin="0 0 1.1rem";
+    const i=el("img");i.src=url(b.src);i.alt=b.caption||"Photo";i.loading="lazy";f.append(i);
+    if(b.caption)f.append(el("figcaption",null,b.caption));return f;
+  }
+  if(b.type==="video"){
+    const f=el("figure","blk");f.style.margin="0 0 1.1rem";
+    const v=el("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=url(b.src);f.append(v);
+    if(b.caption)f.append(el("figcaption",null,b.caption));return f;
+  }
+  if(b.type==="voice"){
+    const w=el("div","blk voice");w.append(el("div","vl","Voice note"));
+    const a=el("audio");a.controls=true;a.preload="metadata";a.src=url(b.src);w.append(a);
+    if(b.caption){const c=el("p",null,b.caption);c.style.marginTop=".5rem";w.append(c)}return w;
+  }
+  return null;
+}
+function showDoor(d){
+  const c=$("card");c.textContent="";
+  const doc=doors[d];
+  c.append(el("div","day",String(d)),el("div","kicker",WD[doorTime(d).getDay()]+" "+d+" Dec"),el("h2",null,(doc&&doc.title)||"Door "+d));
+  c.querySelector("h2").id="ct";
+  if(doc&&doc.blocks.length)doc.blocks.forEach(b=>{const v=blockView(b);if(v)c.append(v)});
+  else c.append(el("p","empty-msg","This one is still being wrapped. Check back in a little while."));
+  const x=el("button","close","Close the door");x.type="button";x.onclick=closeCard;
+  c.append(x);openCard();x.focus();
+}
+
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest(".door");if(!b)return;
+  const d=+b.dataset.d;
+  if(!unlocked(d)){
+    b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+    const days=Math.ceil((doorTime(d).getTime()-Date.now())/86400000);
+    $("toast").textContent="Door "+d+" is locked. It opens at midnight on "+WD[doorTime(d).getDay()]+" "+d+" Dec ("+(days<=1?"less than a day":days+" days")+" to go).";
+    return;
+  }
+  $("toast").textContent="";
+  opened.add(d);saveOpened();
+  b.classList.add("open");
+  showDoor(d);
+});
+
+renderHeader();renderGrid();tick();
+setInterval(tick,1000);
+fetch("days.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+  cfg=j.config||{};doors=j.days||{};renderHeader();renderGrid();
+}).catch(()=>{$("toast").textContent="Could not load the doors. Refresh the page to try again."});
+// pick up new doors without a refresh when the page stays open
+setInterval(()=>{fetch("days.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+  const n=JSON.stringify(j.days||{});if(n!==JSON.stringify(doors)){cfg=j.config||{};doors=j.days||{};renderHeader();renderGrid()}
+}).catch(()=>{})},600000);
+</script>
+</body>
+</html>

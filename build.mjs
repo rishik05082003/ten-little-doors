@@ -1,0 +1,68 @@
+// Builds the public site into _site/.
+// Only doors whose date has arrived (in config.json's timezone) are included,
+// so anything you add early stays out of the published site until its day.
+// Run `node build.mjs --all` to preview every door locally.
+import fs from "node:fs";
+import path from "node:path";
+
+const YEAR = 2026, FIRST = 2, LAST = 11;
+const cfg = JSON.parse(fs.readFileSync("config.json", "utf8"));
+const tz = cfg.timezone || "UTC";
+const all = process.argv.includes("--all");
+
+const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" })
+  .formatToParts(new Date())
+  .reduce((o, p) => ((o[p.type] = p.value), o), {});
+const today = Number(parts.year) * 10000 + Number(parts.month) * 100 + Number(parts.day);
+const released = (d) => all || today >= YEAR * 10000 + 1200 + d;
+
+const IMG = /\.(jpe?g|png|gif|webp|avif)$/i;
+const VID = /\.(mp4|m4v|mov|webm)$/i;
+const AUD = /\.(m4a|mp3|wav|aac|ogg|opus)$/i;
+const collator = new Intl.Collator("en", { numeric: true });
+
+fs.rmSync("_site", { recursive: true, force: true });
+fs.mkdirSync("_site/days", { recursive: true });
+fs.copyFileSync("index.html", "_site/index.html");
+fs.writeFileSync("_site/.nojekyll", "");
+
+const days = {};
+for (let d = FIRST; d <= LAST; d++) {
+  const dir = path.join("days", String(d));
+  if (!fs.existsSync(dir) || !released(d)) continue;
+  const files = fs.readdirSync(dir).filter((f) => !f.startsWith(".")).sort(collator.compare);
+  const set = new Set(files);
+  let title = "";
+  const blocks = [];
+  for (const f of files) {
+    const full = path.join(dir, f);
+    if (f.toLowerCase() === "title.txt") {
+      title = fs.readFileSync(full, "utf8").trim().split("\n")[0];
+      continue;
+    }
+    if (/\.txt$/i.test(f)) {
+      const base = f.slice(0, -4);
+      if (set.has(base)) continue; // caption for another file
+      const text = fs.readFileSync(full, "utf8").trim();
+      if (text) blocks.push({ type: "text", text });
+      continue;
+    }
+    const capFile = f + ".txt";
+    const caption = set.has(capFile) ? fs.readFileSync(path.join(dir, capFile), "utf8").trim() : "";
+    const type = IMG.test(f) ? "photo" : VID.test(f) ? "video" : AUD.test(f) ? "voice" : null;
+    if (!type) {
+      console.warn(`Skipped days/${d}/${f}: unsupported file type`);
+      continue;
+    }
+    fs.mkdirSync(path.join("_site", dir), { recursive: true });
+    fs.copyFileSync(full, path.join("_site", dir, f));
+    blocks.push({ type, src: `days/${d}/${f}`, caption });
+  }
+  if (title || blocks.length) days[d] = { title, blocks };
+}
+
+fs.writeFileSync(
+  "_site/days.json",
+  JSON.stringify({ config: { to: cfg.to || "", title: cfg.title || "", intro: cfg.intro || "" }, days })
+);
+console.log(`Built ${Object.keys(days).length} door(s) for ${parts.year}-${parts.month}-${parts.day} (${tz}).`);
