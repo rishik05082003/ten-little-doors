@@ -10,11 +10,20 @@ const cfg = JSON.parse(fs.readFileSync("config.json", "utf8"));
 const tz = cfg.timezone || "UTC";
 const all = process.argv.includes("--all");
 
-const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" })
-  .formatToParts(new Date())
-  .reduce((o, p) => ((o[p.type] = p.value), o), {});
-const today = Number(parts.year) * 10000 + Number(parts.month) * 100 + Number(parts.day);
-const released = (d) => all || today >= YEAR * 10000 + 1200 + d;
+function tzOffset(ms, tz) {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" })
+    .formatToParts(new Date(ms))
+    .reduce((o, x) => ((o[x.type] = x.value), o), {});
+  return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+function zonedToUtc(y, mo, d, h, mi, tz) {
+  const g = Date.UTC(y, mo, d, h, mi);
+  let t = g - tzOffset(g, tz);
+  t = g - tzOffset(t, tz);
+  return t;
+}
+const [oh, om] = String(cfg.opensAt || "00:00").split(":").map(Number);
+const released = (d) => all || Date.now() >= zonedToUtc(YEAR, 11, d, oh || 0, om || 0, tz);
 
 const IMG = /\.(jpe?g|png|gif|webp|avif)$/i;
 const VID = /\.(mp4|m4v|mov|webm)$/i;
@@ -63,6 +72,6 @@ for (let d = FIRST; d <= LAST; d++) {
 
 fs.writeFileSync(
   "_site/days.json",
-  JSON.stringify({ config: { to: cfg.to || "", title: cfg.title || "", intro: cfg.intro || "" }, days })
+  JSON.stringify({ config: { to: cfg.to || "", title: cfg.title || "", intro: cfg.intro || "", timezone: tz, opensAt: cfg.opensAt || "00:00" }, days })
 );
-console.log(`Built ${Object.keys(days).length} door(s) for ${parts.year}-${parts.month}-${parts.day} (${tz}).`);
+console.log(`Built ${Object.keys(days).length} door(s) at ${new Date().toISOString()} (doors open ${cfg.opensAt || "00:00"} ${tz}).`);
