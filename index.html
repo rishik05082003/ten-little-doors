@@ -190,7 +190,16 @@ function openTime(d){
   const [h,m]=String(cfg.opensAt||"01:30").split(":").map(Number);
   return zonedToUtc(YEAR,11,d,h||0,m||0,cfg.timezone||"Australia/Adelaide");
 }
-const unlocked=d=>Date.now()>=openTime(d);
+/* Trusted time: the server's clock (from the response headers), not the visitor's device clock. */
+let skew=0, timeReady=false;
+const nowMs=()=>Date.now()+skew;
+function syncTime(res,t0){
+  const srv=Date.parse(res.headers.get("Date")||"");
+  if(isNaN(srv))return;
+  const age=(parseInt(res.headers.get("Age")||"0",10)||0)*1000;
+  skew=(srv+age+500)-(t0+Date.now())/2;
+}
+const unlocked=d=>timeReady&&nowMs()>=openTime(d);
 const todayDoor=()=>{let t=null;for(const d of DAYS)if(unlocked(d))t=d;return t};
 function wdName(d){return new Intl.DateTimeFormat("en-US",{timeZone:cfg.timezone||"Australia/Adelaide",weekday:"short"}).format(new Date(openTime(d)+3600000))}
 function clockText(){
@@ -287,7 +296,7 @@ const last={};
 function setNum(id,v){const e=$(id);v=String(v);if(last[id]===v)return;last[id]=v;e.textContent=v;if(!REDUCE){e.classList.remove("roll");void e.offsetWidth;e.classList.add("roll")}}
 let lastTd="x";
 function tick(){
-  const now=Date.now();
+  const now=nowMs();
   const next=DAYS.find(d=>openTime(d)>now);
   const td=todayDoor();
   if(String(td)!==lastTd){lastTd=String(td);updateGrid()}
@@ -376,7 +385,7 @@ $("grid").addEventListener("click",e=>{
   const t=$("toast");
   if(!unlocked(d)){
     b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
-    const days=Math.ceil((openTime(d)-Date.now())/86400000);
+    const days=Math.ceil((openTime(d)-nowMs())/86400000);
     t.textContent="Door "+d+" is locked. It opens "+wdName(d)+" "+d+" Dec at "+clockText()+" ("+(days<=1?"less than a day":days+" days")+" to go).";
     t.classList.remove("on");void t.offsetWidth;t.classList.add("on");
     return;
@@ -398,9 +407,11 @@ function applyData(j){
 }
 renderHeader();buildGrid();updateGrid();tick();
 setInterval(tick,1000);
-fetch("days.json",{cache:"no-store"}).then(r=>r.json()).then(applyData)
-  .catch(()=>{$("toast").textContent="Could not load the doors. Refresh the page to try again."});
-setInterval(()=>{fetch("days.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+function load(){const t0=Date.now();return fetch("days.json",{cache:"no-store"}).then(r=>{syncTime(r,t0);return r.json()})}
+load().then(applyData)
+  .catch(()=>{$("toast").textContent="Could not load the doors. Refresh the page to try again."})
+  .finally(()=>{timeReady=true;updateGrid();tick()});
+setInterval(()=>{load().then(j=>{
   if(JSON.stringify(j.days||{})!==JSON.stringify(doors)||JSON.stringify(j.config||{})!==JSON.stringify(cfg))applyData(j);
 }).catch(()=>{})},300000);
 </script>
