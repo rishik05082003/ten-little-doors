@@ -25,6 +25,12 @@ function zonedToUtc(y, mo, d, h, mi, tz) {
 const [oh, om] = String(cfg.opensAt || "00:00").split(":").map(Number);
 const released = (d) => all || Date.now() >= zonedToUtc(YEAR, 11, d, oh || 0, om || 0, tz);
 
+// Drive folder link per day lives in links.json. A link is only written into the
+// published site once that door's time has arrived.
+let links = {};
+try { links = JSON.parse(fs.readFileSync("links.json", "utf8")); } catch { console.warn("No valid links.json found"); }
+const okLink = (u) => typeof u === "string" && u.startsWith("https://drive.google.com/");
+
 const IMG = /\.(jpe?g|png|gif|webp|avif)$/i;
 const VID = /\.(mp4|m4v|mov|webm)$/i;
 const AUD = /\.(m4a|mp3|wav|aac|ogg|opus)$/i;
@@ -38,8 +44,8 @@ fs.writeFileSync("_site/.nojekyll", "");
 const days = {};
 for (let d = FIRST; d <= LAST; d++) {
   const dir = path.join("days", String(d));
-  if (!fs.existsSync(dir) || !released(d)) continue;
-  const files = fs.readdirSync(dir).filter((f) => !f.startsWith(".")).sort(collator.compare);
+  if (!released(d)) continue;
+  const files = !fs.existsSync(dir) ? [] : fs.readdirSync(dir).filter((f) => !f.startsWith(".")).sort(collator.compare);
   const set = new Set(files);
   let title = "";
   const blocks = [];
@@ -67,6 +73,7 @@ for (let d = FIRST; d <= LAST; d++) {
     fs.copyFileSync(full, path.join("_site", dir, f));
     blocks.push({ type, src: `days/${d}/${f}`, caption });
   }
+  if (okLink(links[d])) blocks.unshift({ type: "link", url: links[d] });
   if (title || blocks.length) days[d] = { title, blocks };
 }
 

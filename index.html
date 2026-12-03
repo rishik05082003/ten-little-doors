@@ -127,6 +127,11 @@ h1.still .w{animation:none}
 .blk figcaption{margin-top:.55rem;font-size:.98rem;line-height:1.5;color:var(--soft);white-space:pre-wrap}
 .blk.voice{background:var(--blush);border-radius:18px;padding:.8rem .9rem}
 .blk.voice .vl{font-family:var(--display);font-weight:500;color:var(--berry);margin-bottom:.4rem}
+.linkbtn{display:inline-block;background:var(--berry);color:#fff;font-family:var(--display);font-weight:500;font-size:1.15rem;text-decoration:none;padding:.85rem 1.6rem;border-radius:999px;box-shadow:0 6px 0 var(--berry-dark);transition:transform .25s var(--spring),box-shadow .25s}
+.linkbtn:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--berry-dark)}
+.linkbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--berry-dark)}
+.linkbtn:focus-visible{outline:3px solid var(--berry);outline-offset:4px}
+.linknote{font-size:.9rem;color:var(--soft);margin:.9rem 0 0!important}
 .empty-msg{color:var(--soft);line-height:1.5;margin:0 0 1rem}
 .close{background:var(--berry);color:#fff;border:0;border-radius:999px;padding:.6rem 1.3rem;cursor:pointer;font-weight:700;transition:transform .25s var(--spring),background .2s}
 .close:hover{background:var(--berry-dark);transform:scale(1.05)}
@@ -307,6 +312,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)
 
 function blockView(b){
   if(b.type==="text"){const w=el("div","blk");w.append(el("p",null,b.text||""));return w}
+  if(b.type==="link"){
+    if(typeof b.url!=="string"||!b.url.startsWith("https://drive.google.com/"))return null;
+    const w=el("div","blk");
+    const a=el("a","linkbtn","Open the folder");a.href=b.url;a.target="_blank";a.rel="noopener noreferrer";
+    w.append(a,el("p","linknote","Opens in Google Drive in a new tab."));return w;
+  }
   if(!b.src)return null;
   if(b.type==="photo"){
     const f=el("figure","blk");f.style.margin="0 0 1.1rem";
