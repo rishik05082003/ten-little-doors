@@ -3,5 +3,6 @@
   "title": "Eight little doors",
   "intro": "",
   "timezone": "Australia/Adelaide",
-  "opensAt": "01:30"
+  "opensAt": "01:30",
+  "hideUntilOpen": false
 }

@@ -23,7 +23,8 @@ function zonedToUtc(y, mo, d, h, mi, tz) {
   return t;
 }
 const [oh, om] = String(cfg.opensAt || "00:00").split(":").map(Number);
-const released = (d) => all || Date.now() >= zonedToUtc(YEAR, 11, d, oh || 0, om || 0, tz);
+const gate = cfg.hideUntilOpen === true; // off by default: the page itself opens each door at the exact time
+const released = (d) => all || !gate || Date.now() >= zonedToUtc(YEAR, 11, d, oh || 0, om || 0, tz);
 
 // Drive folder link per day lives in links.json. A link is only written into the
 // published site once that door's time has arrived.
