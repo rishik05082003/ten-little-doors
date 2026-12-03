@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const YEAR = 2026, FIRST = 2, LAST = 11;
+const YEAR = 2026, FIRST = 4, LAST = 11;
 const cfg = JSON.parse(fs.readFileSync("config.json", "utf8"));
 const tz = cfg.timezone || "UTC";
 const all = process.argv.includes("--all");

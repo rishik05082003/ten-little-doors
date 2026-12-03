@@ -1,10 +1,10 @@
-# Ten little doors
+# Eight little doors
 
-A countdown calendar for 2 to 11 December 2026. One door opens each day at midnight.
+A countdown calendar for 4 to 11 December 2026. One door opens each day at 1:30am Adelaide time.
 
 ## Adding something behind a door
 
-Put files in the folder for that day: `days/2` for 2 December, up to `days/11`.
+Put files in the folder for that day: `days/4` for 4 December, up to `days/11`.
 Doors are built from the files in the order of their names.
 
 | File | What it shows |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ten little doors</title>
+<title>Eight little doors</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap">
@@ -72,7 +72,7 @@ h1.still .w{animation:none}
 .t small{color:var(--soft);font-size:.78rem}
 
 /* doors */
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2rem 1.2rem}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem 1.2rem}
 @media(max-width:680px){.grid{grid-template-columns:repeat(2,1fr)}}
 .slot{position:relative;animation:pop .8s var(--spring) both;animation-delay:calc(var(--i)*70ms + 900ms)}
 @keyframes pop{from{opacity:0;transform:translateY(26px) scale(.86)}to{opacity:1;transform:none}}
@@ -140,7 +140,7 @@ h1.still .w{animation:none}
   <div class="bunting" id="bunting" aria-hidden="true"><div class="flags" id="flags"></div></div>
   <header>
     <div class="for" id="for"></div>
-    <h1 id="title" aria-label="Ten little doors">Ten little doors</h1>
+    <h1 id="title" aria-label="Eight little doors">Eight little doors</h1>
     <p class="intro" id="intro"></p>
   </header>
 
@@ -163,7 +163,7 @@ h1.still .w{animation:none}
 </div>
 
 <script>
-const YEAR=2026, FIRST=2, LAST=11;
+const YEAR=2026, FIRST=4, LAST=11;
 const DAYS=[]; for(let d=FIRST;d<=LAST;d++)DAYS.push(d);
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
@@ -225,7 +225,7 @@ const saveOpened=()=>{try{localStorage.setItem(KEY,JSON.stringify([...opened]))}
 let headerDrawn=false;
 function renderHeader(){
   $("for").textContent=cfg.to?"For "+cfg.to:"";
-  const title=cfg.title||"Ten little doors";
+  const title=cfg.title||"Eight little doors";
   const h=$("title");
   if(h.dataset.t!==title){
     h.dataset.t=title;h.textContent="";h.setAttribute("aria-label",title);
@@ -287,7 +287,7 @@ function tick(){
   const td=todayDoor();
   if(String(td)!==lastTd){lastTd=String(td);updateGrid()}
   const L=$("clockLbl");L.textContent="";
-  if(!next){L.append("The countdown is over",el("b",null,"All ten doors are open."));$("t").hidden=true;return}
+  if(!next){L.append("The countdown is over",el("b",null,"All eight doors are open."));$("t").hidden=true;return}
   $("t").hidden=false;
   const s=Math.floor(Math.max(0,openTime(next)-now)/1000);
   L.append(td?"Next door opens":"The first door opens",el("b",null,wdName(next)+" "+next+" Dec at "+clockText()));
